@@ -173,8 +173,10 @@ class EmbeddingGenerator:
             return
 
         embeddings_array = np.array(embeddings_list, dtype='float32')
-        np.save("embeddings.npy", embeddings_array)
-        print(f"✅ Archivo 'embeddings.npy' guardado con {count} vectores.")
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        npy_path = os.path.join(base_dir, "embeddings.npy")
+        np.save(npy_path, embeddings_array)
+        print(f"✅ Archivo '{npy_path}' guardado con {count} vectores.")
 
 def main():
     generator = EmbeddingGenerator()

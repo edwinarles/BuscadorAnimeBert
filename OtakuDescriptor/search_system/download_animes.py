@@ -2,7 +2,12 @@ import requests
 import time
 from typing import List, Dict
 import os
+import sys
 import re
+
+# Asegurar que el directorio raíz está en sys.path para los imports
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from database import Database, db
 from config import Config
 

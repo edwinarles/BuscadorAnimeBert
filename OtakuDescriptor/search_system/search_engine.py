@@ -31,11 +31,14 @@ class SearchEngine:
                 return
 
             # 2. Cargar embeddings (FAISS)
-            if not os.path.exists("embeddings.npy"):
-                print("ERROR: 'embeddings.npy' no existe. Ejecuta generate_embeddings.py primero.")
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            npy_path = os.path.join(base_dir, "embeddings.npy")
+            
+            if not os.path.exists(npy_path):
+                print(f"ERROR: '{npy_path}' no existe. Ejecuta generate_embeddings.py primero.")
                 return
 
-            embeddings = np.load("embeddings.npy")
+            embeddings = np.load(npy_path)
             
             # NORMALIZAR los embeddings para usar Inner Product como similitud coseno
             # Los embeddings ya vienen normalizados, pero lo aseguramos

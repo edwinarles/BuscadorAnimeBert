@@ -205,3 +205,56 @@ def get_one(anime_id):
     anime = SearchEngine.get_by_id(anime_id)
     if anime: return jsonify(anime)
     return jsonify({'error': 'Not found'}), 404
+
+@search_bp.route('/diagnose', methods=['GET'])
+def diagnose_system():
+    import os
+    try:
+        total_animes = db.db.animes.count_documents({})
+        animes_with_embeddings = db.db.animes.count_documents({"embedding": {"$exists": True}})
+        
+        # Check if embeddings.npy exists
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        npy_path = os.path.join(base_dir, "embeddings.npy")
+        npy_exists = os.path.exists(npy_path)
+        npy_shape = None
+        if npy_exists:
+            try:
+                arr = np.load(npy_path)
+                npy_shape = list(arr.shape)
+            except Exception as ex:
+                npy_shape = f"Error loading npy: {str(ex)}"
+                
+        # Check search engine state
+        engine_ids_count = len(SearchEngine.ids) if hasattr(SearchEngine, 'ids') else None
+        engine_index_ntotal = SearchEngine.index.ntotal if (hasattr(SearchEngine, 'index') and SearchEngine.index is not None) else None
+        
+        # Check one anime to see its fields
+        sample_anime = db.db.animes.find_one({}, {"embedding": 0})
+        if sample_anime and '_id' in sample_anime:
+            sample_anime['_id'] = str(sample_anime['_id'])
+            
+        return jsonify({
+            'status': 'ok',
+            'database': {
+                'total_animes': total_animes,
+                'animes_with_embeddings': animes_with_embeddings,
+                'sample_anime_keys': list(sample_anime.keys()) if sample_anime else []
+            },
+            'file_system': {
+                'embeddings_npy_exists': npy_exists,
+                'embeddings_npy_shape': npy_shape
+            },
+            'search_engine': {
+                'ids_count': engine_ids_count,
+                'index_ntotal': engine_index_ntotal
+            }
+        })
+    except Exception as e:
+        import traceback
+        return jsonify({
+            'status': 'error',
+            'message': str(e),
+            'traceback': traceback.format_exc()
+        }), 500
+
